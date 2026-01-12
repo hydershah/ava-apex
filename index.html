@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVA APEX - Compliance Officer Assessment Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'ava-dark': '#0a0a0f',
+                        'ava-darker': '#050508',
+                        'ava-card': '#12121a',
+                        'ava-border': '#1e1e2e',
+                        'ava-accent': '#6366f1',
+                        'ava-accent-hover': '#818cf8',
+                        'ava-success': '#22c55e',
+                        'ava-warning': '#f59e0b',
+                        'ava-danger': '#ef4444',
+                        'ava-muted': '#6b7280',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #1e1e2e; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #3f3f5a; border-radius: 3px; }
+        .workspace-btn.active { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .pulse-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="bg-ava-dark text-gray-100 min-h-screen">
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="fixed inset-0 bg-ava-darker flex items-center justify-center z-50">
+        <div class="w-full max-w-md p-8">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-ava-accent to-purple-600 rounded-2xl mb-4">
+                    <span class="text-2xl font-bold">A</span>
+                </div>
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">AVA APEX</h1>
+                <p class="text-ava-muted mt-2">Compliance Officer Assessment Tool</p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="bg-ava-card border border-ava-border rounded-2xl p-8">
+                <h2 class="text-xl font-semibold mb-6">Sign In</h2>
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-ava-muted mb-2">Email</label>
+                        <input type="email" id="loginEmail" required
+                            class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent transition-colors"
+                            placeholder="officer@company.com">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-ava-muted mb-2">Password</label>
+                        <input type="password" id="loginPassword" required
+                            class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent transition-colors"
+                            placeholder="••••••••">
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-gradient-to-r from-ava-accent to-purple-600 hover:from-ava-accent-hover hover:to-purple-500 text-white font-medium py-3 rounded-lg transition-all">
+                        Sign In
+                    </button>
+                </form>
+                <p class="text-center text-ava-muted text-sm mt-6">
+                    Version 1.0 - Internal Use Only
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <!-- Top Header -->
+        <header class="fixed top-0 left-0 right-0 h-16 bg-ava-darker border-b border-ava-border z-40 flex items-center justify-between px-6">
+            <!-- Left: Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-gradient-to-br from-ava-accent to-purple-600 rounded-lg flex items-center justify-center">
+                    <span class="text-sm font-bold">A</span>
+                </div>
+                <span class="font-semibold text-lg">AVA APEX</span>
+            </div>
+
+            <!-- Center: Workspace Switcher -->
+            <div class="flex items-center gap-2 bg-ava-card rounded-xl p-1.5">
+                <button onclick="switchWorkspace('regulatory')" id="ws-regulatory"
+                    class="workspace-btn active px-5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="fas fa-book-open"></i>
+                    <span>Regulatory</span>
+                </button>
+                <button onclick="switchWorkspace('dashboards')" id="ws-dashboards"
+                    class="workspace-btn px-5 py-2 rounded-lg text-sm font-medium transition-all hover:bg-ava-border flex items-center gap-2">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboards</span>
+                </button>
+            </div>
+
+            <!-- Right: User Menu -->
+            <div class="flex items-center gap-4">
+                <button onclick="toggleAIPanel()" class="p-2 hover:bg-ava-card rounded-lg transition-colors" title="AI Assistant">
+                    <i class="fas fa-robot text-ava-accent"></i>
+                </button>
+                <button class="p-2 hover:bg-ava-card rounded-lg transition-colors">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="flex items-center gap-3 pl-4 border-l border-ava-border">
+                    <div class="w-8 h-8 bg-gradient-to-br from-ava-accent to-purple-600 rounded-full flex items-center justify-center text-sm">
+                        CO
+                    </div>
+                    <span class="text-sm" id="userDisplay">Compliance Officer</span>
+                    <button onclick="logout()" class="text-ava-muted hover:text-white transition-colors">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Left Sidebar -->
+        <aside class="fixed left-0 top-16 bottom-0 w-64 bg-ava-darker border-r border-ava-border overflow-y-auto scrollbar-thin">
+            <!-- Projects Section -->
+            <div class="p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-ava-muted uppercase tracking-wider">Projects</span>
+                    <button onclick="openCreateProjectModal()" class="text-ava-accent hover:text-ava-accent-hover transition-colors">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="projectsList" class="space-y-1">
+                    <!-- Projects will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Rulebooks Section (shown when project selected) -->
+            <div id="rulebooksSection" class="hidden border-t border-ava-border p-4">
+                <span class="text-xs font-semibold text-ava-muted uppercase tracking-wider block mb-3">Rulebooks</span>
+                <div id="rulebooksList" class="space-y-1">
+                    <!-- Rulebooks will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Document Tracker Section -->
+            <div id="docTrackerSection" class="hidden border-t border-ava-border p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-ava-muted uppercase tracking-wider">Doc Tracker</span>
+                    <button onclick="openAddDocModal()" class="text-ava-accent hover:text-ava-accent-hover transition-colors">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="docTrackerList" class="space-y-1">
+                    <!-- Documents will be rendered here -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="ml-64 mt-16 p-6 min-h-screen">
+            <!-- Workspace 1: Regulatory -->
+            <div id="workspace-regulatory" class="fade-in">
+                <!-- Empty State -->
+                <div id="emptyState" class="flex flex-col items-center justify-center h-[calc(100vh-120px)]">
+                    <div class="w-20 h-20 bg-ava-card rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-folder-open text-3xl text-ava-muted"></i>
+                    </div>
+                    <h2 class="text-2xl font-semibold mb-2">No Project Selected</h2>
+                    <p class="text-ava-muted mb-6">Create a new project or select an existing one to get started</p>
+                    <button onclick="openCreateProjectModal()"
+                        class="bg-gradient-to-r from-ava-accent to-purple-600 hover:from-ava-accent-hover hover:to-purple-500 px-6 py-3 rounded-lg font-medium transition-all">
+                        <i class="fas fa-plus mr-2"></i>Create Project
+                    </button>
+                </div>
+
+                <!-- Project Content (hidden initially) -->
+                <div id="projectContent" class="hidden">
+                    <!-- Project Header -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h1 id="projectTitle" class="text-2xl font-bold"></h1>
+                            <p id="projectDescription" class="text-ava-muted"></p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="openEditProjectModal()" class="px-4 py-2 bg-ava-card hover:bg-ava-border rounded-lg transition-colors">
+                                <i class="fas fa-edit mr-2"></i>Edit
+                            </button>
+                            <button onclick="exportProject()" class="px-4 py-2 bg-ava-card hover:bg-ava-border rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i>Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Rulebook Content -->
+                    <div id="rulebookContent">
+                        <!-- Rulebook Assessment Table -->
+                        <div class="bg-ava-card border border-ava-border rounded-xl overflow-hidden">
+                            <div class="p-4 border-b border-ava-border flex items-center justify-between">
+                                <h3 id="rulebookTitle" class="font-semibold"></h3>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm text-ava-muted">Progress:</span>
+                                    <div class="w-32 h-2 bg-ava-dark rounded-full overflow-hidden">
+                                        <div id="rulebookProgress" class="h-full bg-gradient-to-r from-ava-accent to-purple-600 transition-all"></div>
+                                    </div>
+                                    <span id="rulebookProgressText" class="text-sm font-medium"></span>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-ava-darker">
+                                        <tr class="text-left text-sm text-ava-muted">
+                                            <th class="px-4 py-3 font-medium">Ref</th>
+                                            <th class="px-4 py-3 font-medium">Requirement</th>
+                                            <th class="px-4 py-3 font-medium">Req Type</th>
+                                            <th class="px-4 py-3 font-medium">Status</th>
+                                            <th class="px-4 py-3 font-medium">Evidence</th>
+                                            <th class="px-4 py-3 font-medium">Tasks</th>
+                                            <th class="px-4 py-3 font-medium">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rulebookTable" class="divide-y divide-ava-border">
+                                        <!-- Rows will be rendered here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workspace 2: Dashboards -->
+            <div id="workspace-dashboards" class="hidden fade-in">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h1 class="text-2xl font-bold">Dashboards</h1>
+                        <p class="text-ava-muted">Overview of compliance status across all rulebooks</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="exportDashboardPDF()" class="px-4 py-2 bg-ava-card hover:bg-ava-border rounded-lg transition-colors">
+                            <i class="fas fa-file-pdf mr-2"></i>Export PDF
+                        </button>
+                        <button onclick="shareDashboardLink()" class="px-4 py-2 bg-gradient-to-r from-ava-accent to-purple-600 rounded-lg transition-colors">
+                            <i class="fas fa-link mr-2"></i>Share Link
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div id="dashboardContent">
+                    <!-- No Project Selected State -->
+                    <div id="dashboardEmpty" class="flex flex-col items-center justify-center h-[calc(100vh-200px)]">
+                        <div class="w-20 h-20 bg-ava-card rounded-2xl flex items-center justify-center mb-6">
+                            <i class="fas fa-chart-bar text-3xl text-ava-muted"></i>
+                        </div>
+                        <h2 class="text-xl font-semibold mb-2">No Project Selected</h2>
+                        <p class="text-ava-muted">Select a project to view its dashboards</p>
+                    </div>
+
+                    <!-- Dashboard Cards (hidden initially) -->
+                    <div id="dashboardGrid" class="hidden">
+                        <!-- Aggregate Summary -->
+                        <div class="grid grid-cols-4 gap-4 mb-6">
+                            <div class="bg-ava-card border border-ava-border rounded-xl p-5">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-ava-muted text-sm">Total Requirements</span>
+                                    <i class="fas fa-list-check text-ava-accent"></i>
+                                </div>
+                                <span id="totalRequirements" class="text-3xl font-bold">0</span>
+                            </div>
+                            <div class="bg-ava-card border border-ava-border rounded-xl p-5">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-ava-muted text-sm">Compliant</span>
+                                    <i class="fas fa-check-circle text-ava-success"></i>
+                                </div>
+                                <span id="compliantCount" class="text-3xl font-bold text-ava-success">0</span>
+                            </div>
+                            <div class="bg-ava-card border border-ava-border rounded-xl p-5">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-ava-muted text-sm">In Progress</span>
+                                    <i class="fas fa-spinner text-ava-warning"></i>
+                                </div>
+                                <span id="inProgressCount" class="text-3xl font-bold text-ava-warning">0</span>
+                            </div>
+                            <div class="bg-ava-card border border-ava-border rounded-xl p-5">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-ava-muted text-sm">Non-Compliant</span>
+                                    <i class="fas fa-exclamation-circle text-ava-danger"></i>
+                                </div>
+                                <span id="nonCompliantCount" class="text-3xl font-bold text-ava-danger">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row -->
+                        <div class="grid grid-cols-2 gap-6 mb-6">
+                            <!-- Overall Progress -->
+                            <div class="bg-ava-card border border-ava-border rounded-xl p-5">
+                                <h3 class="font-semibold mb-4">Overall Compliance Progress</h3>
+                                <div class="flex items-center justify-center h-48">
+                                    <div class="relative w-40 h-40">
+                                        <svg class="w-full h-full transform -rotate-90">
+                                            <circle cx="80" cy="80" r="70" stroke="#1e1e2e" stroke-width="12" fill="none"/>
+                                            <circle id="progressCircle" cx="80" cy="80" r="70" stroke="url(#gradient)" stroke-width="12" fill="none"
+                                                stroke-dasharray="439.8" stroke-dashoffset="439.8" stroke-linecap="round"/>
+                                            <defs>
+                                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                    <stop offset="0%" stop-color="#6366f1"/>
+                                                    <stop offset="100%" stop-color="#8b5cf6"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <span id="overallProgress" class="text-3xl font-bold">0%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status by Rulebook -->
+                            <div class="bg-ava-card border border-ava-border rounded-xl p-5">
+                                <h3 class="font-semibold mb-4">Status by Rulebook</h3>
+                                <div id="rulebookBars" class="space-y-4">
+                                    <!-- Bars will be rendered here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tasks & Info Requirements -->
+                        <div class="grid grid-cols-2 gap-6">
+                            <!-- Open Tasks -->
+                            <div class="bg-ava-card border border-ava-border rounded-xl p-5">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-semibold">Open Tasks</h3>
+                                    <span id="openTasksCount" class="text-sm text-ava-muted">0 tasks</span>
+                                </div>
+                                <div id="tasksList" class="space-y-3 max-h-64 overflow-y-auto scrollbar-thin">
+                                    <!-- Tasks will be rendered here -->
+                                </div>
+                            </div>
+
+                            <!-- Information Requirements -->
+                            <div class="bg-ava-card border border-ava-border rounded-xl p-5">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-semibold">Info Requirements</h3>
+                                    <span id="infoReqCount" class="text-sm text-ava-muted">0 items</span>
+                                </div>
+                                <div id="infoReqList" class="space-y-3 max-h-64 overflow-y-auto scrollbar-thin">
+                                    <!-- Info requirements will be rendered here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- AI Assistant Panel -->
+        <div id="aiPanel" class="fixed right-0 top-16 bottom-0 w-96 bg-ava-darker border-l border-ava-border transform translate-x-full transition-transform z-30">
+            <div class="flex flex-col h-full">
+                <!-- AI Header -->
+                <div class="p-4 border-b border-ava-border flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-gradient-to-br from-ava-accent to-purple-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-robot text-sm"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">AVA Assistant</h3>
+                            <p class="text-xs text-ava-muted">GenAI Compliance Helper</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleAIPanel()" class="text-ava-muted hover:text-white transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- AI Messages -->
+                <div id="aiMessages" class="flex-1 overflow-y-auto scrollbar-thin p-4 space-y-4">
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 bg-gradient-to-br from-ava-accent to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-sm"></i>
+                        </div>
+                        <div class="bg-ava-card border border-ava-border rounded-xl p-3 text-sm">
+                            <p>Hello! I'm your AVA Compliance Assistant. I can help you:</p>
+                            <ul class="mt-2 space-y-1 text-ava-muted">
+                                <li>• Query rulebook data</li>
+                                <li>• Summarize compliance status</li>
+                                <li>• Identify priorities & tasks</li>
+                                <li>• Explain requirements</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Input -->
+                <div class="p-4 border-t border-ava-border">
+                    <form id="aiForm" class="flex gap-2">
+                        <input type="text" id="aiInput"
+                            class="flex-1 bg-ava-card border border-ava-border rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-ava-accent transition-colors"
+                            placeholder="Ask about compliance...">
+                        <button type="submit" class="px-4 py-2 bg-gradient-to-r from-ava-accent to-purple-600 rounded-lg transition-colors">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Project Modal -->
+    <div id="createProjectModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden">
+        <div class="bg-ava-card border border-ava-border rounded-2xl w-full max-w-lg p-6 fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold">Create New Project</h2>
+                <button onclick="closeCreateProjectModal()" class="text-ava-muted hover:text-white transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="createProjectForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-ava-muted mb-2">Project Name</label>
+                    <input type="text" id="projectName" required
+                        class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent transition-colors"
+                        placeholder="e.g., Client ABC VARA Assessment">
+                </div>
+                <div>
+                    <label class="block text-sm text-ava-muted mb-2">Description</label>
+                    <textarea id="projectDesc" rows="2"
+                        class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent transition-colors"
+                        placeholder="Brief project description..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm text-ava-muted mb-3">Select Rulebooks</label>
+                    <div class="space-y-2 max-h-48 overflow-y-auto scrollbar-thin">
+                        <label class="flex items-center gap-3 p-3 bg-ava-dark rounded-lg cursor-pointer hover:bg-ava-border transition-colors">
+                            <input type="checkbox" name="rulebooks" value="vara-a" class="w-4 h-4 accent-ava-accent">
+                            <span>VARA Rulebook A - Company</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 bg-ava-dark rounded-lg cursor-pointer hover:bg-ava-border transition-colors">
+                            <input type="checkbox" name="rulebooks" value="vara-b" class="w-4 h-4 accent-ava-accent">
+                            <span>VARA Rulebook B - Technology</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 bg-ava-dark rounded-lg cursor-pointer hover:bg-ava-border transition-colors">
+                            <input type="checkbox" name="rulebooks" value="vara-c" class="w-4 h-4 accent-ava-accent">
+                            <span>VARA Rulebook C - Compliance</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 bg-ava-dark rounded-lg cursor-pointer hover:bg-ava-border transition-colors">
+                            <input type="checkbox" name="rulebooks" value="vara-d" class="w-4 h-4 accent-ava-accent">
+                            <span>VARA Rulebook D - Market Conduct</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 bg-ava-dark rounded-lg cursor-pointer hover:bg-ava-border transition-colors">
+                            <input type="checkbox" name="rulebooks" value="broker-dealer" class="w-4 h-4 accent-ava-accent">
+                            <span>Activity: Broker-Dealer</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 bg-ava-dark rounded-lg cursor-pointer hover:bg-ava-border transition-colors">
+                            <input type="checkbox" name="rulebooks" value="exchange" class="w-4 h-4 accent-ava-accent">
+                            <span>Activity: Exchange</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 bg-ava-dark rounded-lg cursor-pointer hover:bg-ava-border transition-colors">
+                            <input type="checkbox" name="rulebooks" value="custody" class="w-4 h-4 accent-ava-accent">
+                            <span>Activity: Custody Services</span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" id="enableDocTracker" class="w-4 h-4 accent-ava-accent">
+                        <span class="text-sm">Enable Documentation Tracker</span>
+                    </label>
+                </div>
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-ava-accent to-purple-600 hover:from-ava-accent-hover hover:to-purple-500 py-3 rounded-lg font-medium transition-all">
+                    Create Project
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Requirement Detail Modal -->
+    <div id="requirementModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden">
+        <div class="bg-ava-card border border-ava-border rounded-2xl w-full max-w-2xl p-6 fade-in max-h-[90vh] overflow-y-auto scrollbar-thin">
+            <div class="flex items-center justify-between mb-6">
+                <h2 id="reqModalTitle" class="text-xl font-semibold"></h2>
+                <button onclick="closeRequirementModal()" class="text-ava-muted hover:text-white transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="requirementForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-ava-muted mb-2">Requirement</label>
+                    <p id="reqText" class="p-3 bg-ava-dark rounded-lg text-sm"></p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-ava-muted mb-2">Requirement Type</label>
+                        <select id="reqType" class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent">
+                            <option value="action">Action</option>
+                            <option value="business-decision">Business Decision</option>
+                            <option value="policy">Policy Required</option>
+                            <option value="technical">Technical Control</option>
+                            <option value="documentation">Documentation</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-ava-muted mb-2">Compliance Status</label>
+                        <select id="reqStatus" class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="compliant">Compliant</option>
+                            <option value="non-compliant">Non-Compliant</option>
+                            <option value="not-applicable">Not Applicable</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-ava-muted mb-2">Evidence / Notes</label>
+                    <textarea id="reqEvidence" rows="3"
+                        class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent transition-colors"
+                        placeholder="Document evidence of compliance..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm text-ava-muted mb-2">Tasks / Actions</label>
+                    <textarea id="reqTasks" rows="2"
+                        class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent transition-colors"
+                        placeholder="List any required tasks..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm text-ava-muted mb-2">Information Requirements</label>
+                    <textarea id="reqInfoReq" rows="2"
+                        class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent transition-colors"
+                        placeholder="Information needed from client..."></textarea>
+                </div>
+                <input type="hidden" id="reqId">
+                <div class="flex gap-3">
+                    <button type="submit"
+                        class="flex-1 bg-gradient-to-r from-ava-accent to-purple-600 hover:from-ava-accent-hover hover:to-purple-500 py-3 rounded-lg font-medium transition-all">
+                        Save Changes
+                    </button>
+                    <button type="button" onclick="closeRequirementModal()"
+                        class="px-6 py-3 bg-ava-dark hover:bg-ava-border rounded-lg transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Document Modal -->
+    <div id="addDocModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden">
+        <div class="bg-ava-card border border-ava-border rounded-2xl w-full max-w-lg p-6 fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold">Add Document</h2>
+                <button onclick="closeAddDocModal()" class="text-ava-muted hover:text-white transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addDocForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-ava-muted mb-2">Document Name</label>
+                    <input type="text" id="docName" required
+                        class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent transition-colors"
+                        placeholder="e.g., AML Policy">
+                </div>
+                <div>
+                    <label class="block text-sm text-ava-muted mb-2">Document Type</label>
+                    <select id="docType" class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent">
+                        <option value="policy">Policy</option>
+                        <option value="procedure">Procedure</option>
+                        <option value="framework">Framework</option>
+                        <option value="register">Register</option>
+                        <option value="report">Report</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-ava-muted mb-2">Status</label>
+                    <select id="docStatus" class="w-full bg-ava-dark border border-ava-border rounded-lg px-4 py-3 focus:outline-none focus:border-ava-accent">
+                        <option value="not-started">Not Started</option>
+                        <option value="drafting">Drafting</option>
+                        <option value="review">Under Review</option>
+                        <option value="approved">Approved</option>
+                    </select>
+                </div>
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-ava-accent to-purple-600 hover:from-ava-accent-hover hover:to-purple-500 py-3 rounded-lg font-medium transition-all">
+                    Add Document
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
